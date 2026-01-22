@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { ViewState, Subnet } from '../types';
+import { getNetworkStats, NetworkStats, mockNetworkStats } from '../services/mocks/home';
 
 interface HomeViewProps {
   onViewChange: (view: ViewState) => void;
@@ -11,44 +12,44 @@ interface HomeViewProps {
 
 // Improved Utility Component for Smooth Number Animation (No Jumping)
 const CountUp: React.FC<{ end: number, duration?: number, prefix?: string, suffix?: string, decimals?: number }> = ({ end, duration = 1500, prefix = '', suffix = '', decimals = 0 }) => {
-    const [displayValue, setDisplayValue] = useState(0);
-    const valRef = useRef(0); // Tracks current value across renders
+  const [displayValue, setDisplayValue] = useState(0);
+  const valRef = useRef(0); // Tracks current value across renders
 
-    useEffect(() => {
-        let startTime: number | null = null;
-        let animationFrame: number;
-        const startVal = valRef.current; // Start from current displayed value
-        const change = end - startVal;
+  useEffect(() => {
+    let startTime: number | null = null;
+    let animationFrame: number;
+    const startVal = valRef.current; // Start from current displayed value
+    const change = end - startVal;
 
-        const animate = (timestamp: number) => {
-            if (!startTime) startTime = timestamp;
-            const progress = timestamp - startTime;
-            const percentage = Math.min(progress / duration, 1);
-            
-            // Cubic ease out for smooth "landing"
-            const ease = 1 - Math.pow(1 - percentage, 3);
-            
-            const current = startVal + (change * ease);
-            valRef.current = current;
-            setDisplayValue(current);
+    const animate = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const progress = timestamp - startTime;
+      const percentage = Math.min(progress / duration, 1);
 
-            if (progress < duration) {
-                animationFrame = requestAnimationFrame(animate);
-            } else {
-                // Ensure we land exactly on end value
-                valRef.current = end;
-                setDisplayValue(end);
-            }
-        };
+      // Cubic ease out for smooth "landing"
+      const ease = 1 - Math.pow(1 - percentage, 3);
 
+      const current = startVal + (change * ease);
+      valRef.current = current;
+      setDisplayValue(current);
+
+      if (progress < duration) {
         animationFrame = requestAnimationFrame(animate);
+      } else {
+        // Ensure we land exactly on end value
+        valRef.current = end;
+        setDisplayValue(end);
+      }
+    };
 
-        return () => cancelAnimationFrame(animationFrame);
-    }, [end, duration]);
+    animationFrame = requestAnimationFrame(animate);
 
-    return (
-        <>{prefix}{displayValue.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</>
-    );
+    return () => cancelAnimationFrame(animationFrame);
+  }, [end, duration]);
+
+  return (
+    <>{prefix}{displayValue.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</>
+  );
 };
 
 const initialChartData = [
@@ -86,7 +87,7 @@ const recentTransactions = [
 ];
 
 // 3D Canvas Particle Sphere
-const NeuralMetagraph = () => {
+const NeuralMetagraph = ({ activeNodes, tps }: { activeNodes: number, tps: number }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -101,14 +102,12 @@ const NeuralMetagraph = () => {
     let animationFrameId: number;
     let width = container.clientWidth;
     let height = container.clientHeight;
-    
-    // Initial scaling for retina displays
+
     const dpr = window.devicePixelRatio || 1;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    // 3D Point class
     class Point {
       x: number;
       y: number;
@@ -120,7 +119,6 @@ const NeuralMetagraph = () => {
       color: string;
 
       constructor() {
-        // Random point on sphere
         const theta = Math.random() * 2 * Math.PI;
         const phi = Math.acos((Math.random() * 2) - 1);
         const radius = 100;
@@ -128,7 +126,7 @@ const NeuralMetagraph = () => {
         this.x = radius * Math.sin(phi) * Math.cos(theta);
         this.y = radius * Math.sin(phi) * Math.sin(theta);
         this.z = radius * Math.cos(phi);
-        
+
         this.originX = this.x;
         this.originY = this.y;
         this.originZ = this.z;
@@ -137,13 +135,11 @@ const NeuralMetagraph = () => {
       }
 
       rotate(angleX: number, angleY: number) {
-        // Rotate around Y
         let dy = this.y * Math.cos(angleX) - this.z * Math.sin(angleX);
         let dz = this.y * Math.sin(angleX) + this.z * Math.cos(angleX);
         this.y = dy;
         this.z = dz;
 
-        // Rotate around X
         let dx = this.x * Math.cos(angleY) - this.z * Math.sin(angleY);
         dz = this.x * Math.sin(angleY) + this.z * Math.cos(angleY);
         this.x = dx;
@@ -152,30 +148,26 @@ const NeuralMetagraph = () => {
 
       draw() {
         if (!ctx) return;
-        // Perspective projection
         const fov = 250;
         const scale = fov / (fov + this.z);
         const x2d = (this.x * scale) + (width / 2 / dpr);
         const y2d = (this.y * scale) + (height / 2 / dpr);
 
-        if (scale > 0) { // Don't draw points behind camera
-            ctx.fillStyle = this.color;
-            ctx.globalAlpha = Math.max(0.1, scale - 0.2); // Fade out back points
-            ctx.beginPath();
-            ctx.arc(x2d, y2d, this.size * scale, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Return projected coords for lines
-            return { x: x2d, y: y2d, scale };
+        if (scale > 0) {
+          ctx.fillStyle = this.color;
+          ctx.globalAlpha = Math.max(0.1, scale - 0.2);
+          ctx.beginPath();
+          ctx.arc(x2d, y2d, this.size * scale, 0, Math.PI * 2);
+          ctx.fill();
+          return { x: x2d, y: y2d, scale };
         }
         return null;
       }
     }
 
-    // Initialize points
     const points: Point[] = [];
     for (let i = 0; i < 60; i++) {
-        points.push(new Point());
+      points.push(new Point());
     }
 
     let rotationSpeedX = 0.002;
@@ -184,102 +176,91 @@ const NeuralMetagraph = () => {
     let mouseY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
-        const rect = canvas.getBoundingClientRect();
-        mouseX = (e.clientX - rect.left - width / 2) * 0.0001;
-        mouseY = (e.clientY - rect.top - height / 2) * 0.0001;
+      const rect = canvas.getBoundingClientRect();
+      mouseX = (e.clientX - rect.left - width / 2) * 0.0001;
+      mouseY = (e.clientY - rect.top - height / 2) * 0.0001;
     };
 
     container.addEventListener('mousemove', handleMouseMove);
 
     const render = () => {
-        if (!ctx || !canvas) return;
-        ctx.clearRect(0, 0, width, height);
-        
-        // Update rotation based on mouse or auto
-        rotationSpeedX = mouseX !== 0 ? mouseY : 0.002;
-        rotationSpeedY = mouseY !== 0 ? mouseX : 0.003;
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, width, height);
 
-        // Draw connections
-        const projectedPoints: {x: number, y: number, scale: number}[] = [];
+      rotationSpeedX = mouseX !== 0 ? mouseY : 0.002;
+      rotationSpeedY = mouseY !== 0 ? mouseX : 0.003;
 
-        points.forEach(p => {
-            p.rotate(rotationSpeedX, rotationSpeedY);
-            const proj = p.draw();
-            if (proj) projectedPoints.push(proj);
-        });
+      const projectedPoints: { x: number, y: number, scale: number }[] = [];
 
-        // Draw Lines
-        ctx.strokeStyle = '#00f3ff';
-        projectedPoints.forEach((p1, i) => {
-            for (let j = i + 1; j < projectedPoints.length; j++) {
-                const p2 = projectedPoints[j];
-                const dx = p1.x - p2.x;
-                const dy = p1.y - p2.y;
-                const dist = Math.sqrt(dx*dx + dy*dy);
+      points.forEach(p => {
+        p.rotate(rotationSpeedX, rotationSpeedY);
+        const proj = p.draw();
+        if (proj) projectedPoints.push(proj);
+      });
 
-                if (dist < 40) {
-                    ctx.beginPath();
-                    ctx.lineWidth = 0.5 * Math.min(p1.scale, p2.scale);
-                    ctx.globalAlpha = (1 - dist / 40) * 0.3 * Math.min(p1.scale, p2.scale);
-                    ctx.moveTo(p1.x, p1.y);
-                    ctx.lineTo(p2.x, p2.y);
-                    ctx.stroke();
-                }
-            }
-        });
+      ctx.strokeStyle = '#00f3ff';
+      projectedPoints.forEach((p1, i) => {
+        for (let j = i + 1; j < projectedPoints.length; j++) {
+          const p2 = projectedPoints[j];
+          const dx = p1.x - p2.x;
+          const dy = p1.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
 
-        animationFrameId = requestAnimationFrame(render);
+          if (dist < 40) {
+            ctx.beginPath();
+            ctx.lineWidth = 0.5 * Math.min(p1.scale, p2.scale);
+            ctx.globalAlpha = (1 - dist / 40) * 0.3 * Math.min(p1.scale, p2.scale);
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      });
+
+      animationFrameId = requestAnimationFrame(render);
     };
 
     render();
 
     const handleResize = () => {
-        if(container && canvas) {
-            width = container.clientWidth;
-            height = container.clientHeight;
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            ctx.scale(dpr, dpr);
-        }
+      if (container && canvas) {
+        width = container.clientWidth;
+        height = container.clientHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.scale(dpr, dpr);
+      }
     };
 
     window.addEventListener('resize', handleResize);
 
     return () => {
-        cancelAnimationFrame(animationFrameId);
-        window.removeEventListener('resize', handleResize);
-        container.removeEventListener('mousemove', handleMouseMove);
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('resize', handleResize);
+      container.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
   return (
     <div ref={containerRef} className="w-full h-full bg-black relative flex items-center justify-center overflow-hidden group cursor-crosshair">
-      {/* Background Gradients */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(0,243,255,0.05)_0%,_transparent_60%)]"></div>
-      
-      {/* Grid Pattern */}
       <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'linear-gradient(#1f293a 1px, transparent 1px), linear-gradient(90deg, #1f293a 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-
-      {/* Canvas Layer */}
       <canvas ref={canvasRef} className="relative z-10 w-full h-full block" style={{ width: '100%', height: '100%' }} />
-      
-      {/* Scanner Effect */}
       <div className="absolute top-0 left-0 w-full h-1 bg-neon-cyan/30 shadow-[0_0_15px_#00f3ff] animate-[scan_4s_ease-in-out_infinite] pointer-events-none opacity-50"></div>
 
       {/* Floating HUD Labels */}
       <div className="absolute top-4 left-4 text-xs text-neon-cyan font-mono border-l-2 border-neon-cyan/50 pl-2 bg-black/40 backdrop-blur py-1 pr-2 shadow-lg">
-          <p className="text-[10px] text-text-secondary uppercase mb-0.5">Active Nodes</p>
-          <p className="font-bold text-sm"><CountUp end={4096} /></p>
+        <p className="text-[10px] text-text-secondary uppercase mb-0.5">Active Nodes</p>
+        <p className="font-bold text-sm"><CountUp end={activeNodes} /></p>
       </div>
       <div className="absolute bottom-4 right-4 text-xs text-neon-purple font-mono border-r-2 border-neon-purple/50 pr-2 bg-black/40 backdrop-blur py-1 pl-2 text-right shadow-lg">
-          <p className="text-[10px] text-text-secondary uppercase mb-0.5">Throughput</p>
-          <p className="font-bold text-sm"><CountUp end={12402} suffix=" TPS" /></p>
+        <p className="text-[10px] text-text-secondary uppercase mb-0.5">Throughput</p>
+        <p className="font-bold text-sm"><CountUp end={tps} suffix=" TPS" /></p>
       </div>
 
-      {/* Decorative Corners */}
       <div className="absolute top-2 right-2 w-2 h-2 border-t border-r border-white/20"></div>
       <div className="absolute bottom-2 left-2 w-2 h-2 border-b border-l border-white/20"></div>
-      
+
       <style>{`
         @keyframes scan {
             0% { top: 0%; opacity: 0; }
@@ -293,65 +274,74 @@ const NeuralMetagraph = () => {
 };
 
 const TickerContent = ({ currentPrice }: { currentPrice: number }) => (
-    <div className="flex items-center gap-12 whitespace-nowrap px-6">
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">MTN Price</span>
-            <span className="text-neon-cyan font-bold neon-text text-base">
-                $<CountUp end={currentPrice} decimals={2} />
-            </span>
-            <span className="text-neon-green flex items-center gap-0.5 font-bold">
-                <span className="material-symbols-outlined text-sm">arrow_drop_up</span>4.2%
-            </span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">Market Cap</span>
-            <span className="text-white font-bold text-base">$<CountUp end={2.42} suffix="B" decimals={2} /></span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">24h Vol</span>
-            <span className="text-white font-bold text-base">$<CountUp end={145.2} suffix="M" decimals={1} /></span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">Total Staked</span>
-            <span className="text-white font-bold text-base"><CountUp end={4.1} suffix="M" decimals={1} /> (72%)</span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">Next Halving</span>
-            <span className="text-white font-bold text-base">142 Days</span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">Epoch</span>
-            <span className="text-neon-purple font-bold text-base">#891</span>
-        </div>
-        <div className="flex items-center gap-3">
-            <span className="text-text-secondary">Gas</span>
-            <span className="text-white font-bold text-base">12 Gwei</span>
-        </div>
+  <div className="flex items-center gap-12 whitespace-nowrap px-6">
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">MTN Price</span>
+      <span className="text-neon-cyan font-bold neon-text text-base">
+        $<CountUp end={currentPrice} decimals={2} />
+      </span>
+      <span className="text-neon-green flex items-center gap-0.5 font-bold">
+        <span className="material-symbols-outlined text-sm">arrow_drop_up</span>4.2%
+      </span>
     </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">Market Cap</span>
+      <span className="text-white font-bold text-base">$<CountUp end={2.42} suffix="B" decimals={2} /></span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">24h Vol</span>
+      <span className="text-white font-bold text-base">$<CountUp end={145.2} suffix="M" decimals={1} /></span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">Total Staked</span>
+      <span className="text-white font-bold text-base"><CountUp end={4.1} suffix="M" decimals={1} /> (72%)</span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">Next Halving</span>
+      <span className="text-white font-bold text-base">142 Days</span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">Epoch</span>
+      <span className="text-neon-purple font-bold text-base">#891</span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-text-secondary">Gas</span>
+      <span className="text-white font-bold text-base">12 Gwei</span>
+    </div>
+  </div>
 );
 
 const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, onSelectAccount, onSelectBlock }) => {
   const [chartData, setChartData] = useState(initialChartData);
+  const [stats, setStats] = useState<NetworkStats>(mockNetworkStats);
+
+  useEffect(() => {
+    const loadStats = async () => {
+      const data = await getNetworkStats();
+      setStats(data);
+    };
+    loadStats();
+  }, []);
 
   // Real-time chart update simulation
   useEffect(() => {
-      const interval = setInterval(() => {
-          setChartData(prevData => {
-              // Deep clone the array and the object we intend to modify to avoid mutating read-only state
-              const newData = prevData.map(item => ({ ...item })); 
-              const lastIndex = newData.length - 1;
-              const lastItem = newData[lastIndex];
-              
-              // Reduced volatility for more realistic movement
-              const volatility = (Math.random() - 0.5) * 0.8; 
-              const newValue = Math.max(350, lastItem.value + volatility);
-              
-              lastItem.value = newValue;
-              
-              return newData;
-          });
-      }, 3000); // Slower updates (3s) for stability
-      return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      setChartData(prevData => {
+        // Deep clone the array and the object we intend to modify to avoid mutating read-only state
+        const newData = prevData.map(item => ({ ...item }));
+        const lastIndex = newData.length - 1;
+        const lastItem = newData[lastIndex];
+
+        // Reduced volatility for more realistic movement
+        const volatility = (Math.random() - 0.5) * 0.8;
+        const newValue = Math.max(350, lastItem.value + volatility);
+
+        lastItem.value = newValue;
+
+        return newData;
+      });
+    }, 3000); // Slower updates (3s) for stability
+    return () => clearInterval(interval);
   }, []);
 
   const currentPrice = chartData[chartData.length - 1].value;
@@ -363,58 +353,58 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
         <div className="absolute left-0 top-0 w-16 h-full bg-gradient-to-r from-bg-dark to-transparent z-10"></div>
         <div className="absolute right-0 top-0 w-16 h-full bg-gradient-to-l from-bg-dark to-transparent z-10"></div>
         <div className="flex animate-marquee text-sm font-mono hover:[animation-play-state:paused] cursor-default">
-            <TickerContent currentPrice={currentPrice} />
-            <TickerContent currentPrice={currentPrice} />
-            <TickerContent currentPrice={currentPrice} />
-            <TickerContent currentPrice={currentPrice} />
+          <TickerContent currentPrice={currentPrice} />
+          <TickerContent currentPrice={currentPrice} />
+          <TickerContent currentPrice={currentPrice} />
+          <TickerContent currentPrice={currentPrice} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:h-[500px]">
         {/* Main Chart */}
         <div className="xl:col-span-8 glass-panel rounded-xl flex flex-col relative overflow-hidden">
-           <div className="flex justify-between items-start p-6 z-20 bg-gradient-to-b from-panel-dark/80 to-transparent">
-             <div>
-               <h2 className="text-neon-cyan text-base font-bold flex items-center gap-2 font-display uppercase tracking-widest drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">
-                 <span className="material-symbols-outlined text-xl animate-pulse">monitoring</span>
-                 MTN/USDT Neural Market
-               </h2>
-               <div className="mt-2 flex items-baseline gap-3">
-                 <span className="text-6xl font-display font-bold text-white tracking-tighter">
-                    <CountUp end={currentPrice} prefix="$" decimals={2} />
-                 </span>
-                 <span className="text-neon-green font-mono text-base bg-neon-green/10 px-3 py-1 rounded border border-neon-green/30 shadow-[0_0_10px_rgba(0,255,163,0.2)]">+4.2%</span>
-               </div>
-             </div>
-             <div className="flex gap-2 bg-black/40 backdrop-blur rounded-lg p-1.5 border border-white/10">
-               {['1H', '4H', '1D', '1W'].map((tf, i) => (
-                 <button key={tf} className={`px-4 py-1.5 text-xs rounded transition-all font-bold ${i === 0 ? 'text-neon-cyan bg-neon-cyan/20 border border-neon-cyan/40 shadow-[0_0_8px_rgba(0,243,255,0.3)]' : 'text-text-secondary hover:text-white'}`}>
-                   {tf}
-                 </button>
-               ))}
-             </div>
-           </div>
-           
-           {/* Chart - Fixed height for stability */}
-           <div className="w-full h-[300px] xl:h-[380px] min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#00f3ff" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#00f3ff" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#0a0e17', border: '1px solid #1f293a', fontSize: '14px' }} 
-                    itemStyle={{ color: '#00f3ff' }}
-                  />
-                  <Area type="monotone" dataKey="value" stroke="#00f3ff" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" isAnimationActive={false} />
-                  <XAxis dataKey="time" hide />
-                  <YAxis domain={['auto', 'auto']} hide />
-                </AreaChart>
-              </ResponsiveContainer>
-           </div>
+          <div className="flex justify-between items-start p-6 z-20 bg-gradient-to-b from-panel-dark/80 to-transparent">
+            <div>
+              <h2 className="text-neon-cyan text-base font-bold flex items-center gap-2 font-display uppercase tracking-widest drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">
+                <span className="material-symbols-outlined text-xl animate-pulse">monitoring</span>
+                MTN/USDT Neural Market
+              </h2>
+              <div className="mt-2 flex items-baseline gap-3">
+                <span className="text-6xl font-display font-bold text-white tracking-tighter">
+                  <CountUp end={currentPrice} prefix="$" decimals={2} />
+                </span>
+                <span className="text-neon-green font-mono text-base bg-neon-green/10 px-3 py-1 rounded border border-neon-green/30 shadow-[0_0_10px_rgba(0,255,163,0.2)]">+4.2%</span>
+              </div>
+            </div>
+            <div className="flex gap-2 bg-black/40 backdrop-blur rounded-lg p-1.5 border border-white/10">
+              {['1H', '4H', '1D', '1W'].map((tf, i) => (
+                <button key={tf} className={`px-4 py-1.5 text-xs rounded transition-all font-bold ${i === 0 ? 'text-neon-cyan bg-neon-cyan/20 border border-neon-cyan/40 shadow-[0_0_8px_rgba(0,243,255,0.3)]' : 'text-text-secondary hover:text-white'}`}>
+                  {tf}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Chart - Fixed height for stability */}
+          <div className="w-full h-[300px] xl:h-[380px] min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00f3ff" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#00f3ff" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#0a0e17', border: '1px solid #1f293a', fontSize: '14px' }}
+                  itemStyle={{ color: '#00f3ff' }}
+                />
+                <Area type="monotone" dataKey="value" stroke="#00f3ff" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" isAnimationActive={false} />
+                <XAxis dataKey="time" hide />
+                <YAxis domain={['auto', 'auto']} hide />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Side Stats */}
@@ -426,8 +416,8 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               <p className="text-neon-cyan text-sm font-semibold uppercase tracking-widest">Circulating Supply</p>
             </div>
             <p className="text-white text-4xl font-display font-bold z-10">
-                <CountUp end={5842091} />
-                <span className="text-xl text-text-secondary ml-2">MTN</span>
+              <CountUp end={5842091} />
+              <span className="text-xl text-text-secondary ml-2">MTN</span>
             </p>
             <div className="w-full bg-panel-border h-2 mt-5 rounded-full overflow-hidden z-10">
               <div className="bg-gradient-to-r from-neon-cyan to-blue-600 h-full w-[28%] shadow-[0_0_10px_rgba(0,243,255,0.8)]"></div>
@@ -441,8 +431,8 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               <p className="text-neon-pink text-sm font-semibold uppercase tracking-widest">Burned MTN</p>
             </div>
             <p className="text-white text-4xl font-display font-bold z-10">
-                <CountUp end={142884} />
-                <span className="text-xl text-text-secondary ml-2">MTN</span>
+              <CountUp end={142884} />
+              <span className="text-xl text-text-secondary ml-2">MTN</span>
             </p>
             <p className="text-neon-pink text-sm mt-2 font-mono flex items-center gap-1 z-10">
               <span className="material-symbols-outlined text-base">trending_up</span> +124.5 today
@@ -450,15 +440,15 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
           </div>
 
           <div className="bg-panel-dark border border-panel-border p-6 rounded-xl flex flex-col justify-center relative overflow-hidden group shadow-lg hover:shadow-[0_0_15px_rgba(0,255,163,0.2)] transition-all">
-             <div className="absolute right-0 top-0 w-32 h-32 bg-neon-green/10 -mr-8 -mt-8 rounded-full blur-2xl group-hover:bg-neon-green/20 transition-colors"></div>
-             <div className="flex items-center gap-2 mb-3 z-10">
-               <span className="material-symbols-outlined text-neon-green text-xl">speed</span>
-               <p className="text-neon-green text-sm font-semibold uppercase tracking-widest">Network Difficulty</p>
-             </div>
-             <p className="text-white text-4xl font-display font-bold z-10">
-                <CountUp end={284.5} decimals={1} />
-                <span className="text-xl text-text-secondary ml-2">PH/s</span>
-             </p>
+            <div className="absolute right-0 top-0 w-32 h-32 bg-neon-green/10 -mr-8 -mt-8 rounded-full blur-2xl group-hover:bg-neon-green/20 transition-colors"></div>
+            <div className="flex items-center gap-2 mb-3 z-10">
+              <span className="material-symbols-outlined text-neon-green text-xl">speed</span>
+              <p className="text-neon-green text-sm font-semibold uppercase tracking-widest">Network Difficulty</p>
+            </div>
+            <p className="text-white text-4xl font-display font-bold z-10">
+              <CountUp end={284.5} decimals={1} />
+              <span className="text-xl text-text-secondary ml-2">PH/s</span>
+            </p>
           </div>
         </div>
       </div>
@@ -472,7 +462,7 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               Subnet Performance
             </h3>
             <div className="flex gap-2">
-              <input type="text" placeholder="Filter subnets..." className="bg-black/40 border border-panel-border rounded text-sm px-4 py-2 text-white focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan w-56 transition-all"/>
+              <input type="text" placeholder="Filter subnets..." className="bg-black/40 border border-panel-border rounded text-sm px-4 py-2 text-white focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan w-56 transition-all" />
               <button className="text-text-secondary hover:text-white px-2 py-1"><span className="material-symbols-outlined text-xl">filter_list</span></button>
             </div>
           </div>
@@ -491,8 +481,8 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               </thead>
               <tbody className="divide-y divide-panel-border text-sm">
                 {subnetsData.map((subnet) => (
-                  <tr 
-                    key={subnet.netUid} 
+                  <tr
+                    key={subnet.netUid}
                     className="group hover:bg-neon-cyan/5 transition-colors cursor-pointer"
                     onClick={() => {
                       if (subnet.netUid === 1) onViewChange(ViewState.SUBNETS);
@@ -527,14 +517,14 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
         {/* Right Column: Metagraph & Live Blocks */}
         <div className="xl:col-span-4 flex flex-col gap-6">
           <div className="glass-panel rounded-xl relative overflow-hidden flex flex-col h-[300px] shadow-[0_0_20px_rgba(0,243,255,0.1)]">
-             <div className="absolute top-0 left-0 w-full p-6 z-10 pointer-events-none">
-               <h2 className="text-white text-sm font-bold flex items-center gap-2 font-display uppercase tracking-widest drop-shadow-[0_0_3px_rgba(0,0,0,1)]">
-                 <span className="material-symbols-outlined text-neon-cyan text-base">public</span>
-                 Global Metagraph
-               </h2>
-             </div>
-             {/* Insert New Visual Component */}
-             <NeuralMetagraph />
+            <div className="absolute top-0 left-0 w-full p-6 z-10 pointer-events-none">
+              <h2 className="text-white text-sm font-bold flex items-center gap-2 font-display uppercase tracking-widest drop-shadow-[0_0_3px_rgba(0,0,0,1)]">
+                <span className="material-symbols-outlined text-neon-cyan text-base">public</span>
+                Global Metagraph
+              </h2>
+            </div>
+            {/* Insert New Visual Component */}
+            <NeuralMetagraph activeNodes={stats.activeSubnets * 128} tps={12402} />
           </div>
 
           <div className="bg-panel-dark border border-panel-border rounded-xl flex flex-col flex-1 overflow-hidden shadow-lg">
@@ -549,18 +539,18 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-0">
-               <table className="w-full text-sm">
-                 <tbody className="divide-y divide-panel-border">
-                   {liveBlocks.map((block) => (
-                     <tr key={block.id} className="hover:bg-neon-cyan/5 transition-colors cursor-pointer group" onClick={() => onSelectBlock && onSelectBlock(block.id)}>
-                       <td className="p-4 text-neon-cyan font-mono font-bold group-hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">{block.id}</td>
-                       <td className="p-4 text-text-secondary text-right">{block.time}</td>
-                       <td className="p-4 text-white font-mono text-right">{block.miner}</td>
-                       <td className="p-4 text-neon-green font-bold text-right">{block.reward}</td>
-                     </tr>
-                   ))}
-                 </tbody>
-               </table>
+              <table className="w-full text-sm">
+                <tbody className="divide-y divide-panel-border">
+                  {liveBlocks.map((block) => (
+                    <tr key={block.id} className="hover:bg-neon-cyan/5 transition-colors cursor-pointer group" onClick={() => onSelectBlock && onSelectBlock(block.id)}>
+                      <td className="p-4 text-neon-cyan font-mono font-bold group-hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">{block.id}</td>
+                      <td className="p-4 text-text-secondary text-right">{block.time}</td>
+                      <td className="p-4 text-white font-mono text-right">{block.miner}</td>
+                      <td className="p-4 text-neon-green font-bold text-right">{block.reward}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -571,7 +561,7 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
           <h3 className="text-white font-bold text-xl uppercase tracking-wider flex items-center gap-2">
             <span className="material-symbols-outlined text-neon-pink text-2xl">swap_horiz</span> Latest Transactions
           </h3>
-          <button 
+          <button
             onClick={() => onViewChange(ViewState.ALL_TRANSACTIONS)}
             className="text-sm font-bold text-neon-pink hover:text-white uppercase tracking-widest transition-colors border border-neon-pink/30 px-4 py-2 rounded hover:bg-neon-pink/10"
           >
@@ -594,7 +584,7 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
                         <span className="text-white hover:text-neon-pink transition-colors truncate w-36 cursor-pointer font-bold block" onClick={() => onSelectTransaction && onSelectTransaction(tx.hash)} title={tx.hash}>
-                            {tx.hash.substring(0, 10)}...{tx.hash.substring(tx.hash.length - 6)}
+                          {tx.hash.substring(0, 10)}...{tx.hash.substring(tx.hash.length - 6)}
                         </span>
                         <span className="text-xs text-slate-500 mt-1">{tx.time}</span>
                       </div>
@@ -603,8 +593,8 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center gap-2 text-sm">
                           <span className="text-slate-500 w-10">From</span>
-                          <span 
-                            className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block" 
+                          <span
+                            className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block"
                             onClick={() => onSelectAccount && onSelectAccount(tx.from)}
                           >
                             {tx.from}
@@ -615,8 +605,8 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                           {tx.toClass ? (
                             <span className={tx.toClass}>{tx.to}</span>
                           ) : (
-                            <span 
-                              className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block" 
+                            <span
+                              className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block"
                               onClick={() => onSelectAccount && onSelectAccount(tx.to)}
                             >
                               {tx.to}
