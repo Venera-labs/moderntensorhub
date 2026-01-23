@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 const data = [
@@ -36,7 +37,7 @@ const TokenomicsView: React.FC = () => {
          <div className="flex flex-col md:flex-row justify-between items-end gap-6 pb-4 border-b border-white/5 relative">
             <div className="absolute bottom-0 left-0 w-32 h-[1px] bg-neon-cyan shadow-[0_0_10px_rgba(0,243,255,0.8)]"></div>
             <div>
-               <h2 className="text-4xl font-display font-bold text-white mb-2 tracking-tight">Tokenomics & Staking</h2>
+               <h2 className="text-3xl lg:text-4xl font-display font-bold text-white mb-2 tracking-tight">Tokenomics & Staking</h2>
                <p className="text-text-secondary max-w-2xl font-light text-lg">Network economy analytics, supply dynamics, and delegation control center.</p>
             </div>
             <div className="flex gap-3">
@@ -213,9 +214,9 @@ const TokenomicsView: React.FC = () => {
                         <tr className="bg-neon-cyan/5 text-neon-cyan text-xs font-mono uppercase tracking-wider border-b border-neon-cyan/20">
                            <th className="px-6 py-4 font-bold">Node Identity</th>
                            <th className="px-6 py-4 font-bold text-right">Network Stake</th>
-                           <th className="px-6 py-4 font-bold text-right">Fee</th>
-                           <th className="px-6 py-4 font-bold text-right">Efficiency (APY)</th>
-                           <th className="px-6 py-4 font-bold text-right">24h Yield</th>
+                           <th className="px-6 py-4 hidden md:table-cell font-bold text-right">Fee</th>
+                           <th className="px-6 py-4 hidden md:table-cell font-bold text-right">Efficiency (APY)</th>
+                           <th className="px-6 py-4 hidden lg:table-cell font-bold text-right">24h Yield</th>
                            <th className="px-6 py-4 font-bold text-center">Execute</th>
                         </tr>
                      </thead>
@@ -235,7 +236,7 @@ const TokenomicsView: React.FC = () => {
                                        </div>
                                     </div>
                                     <div>
-                                       <p className="font-bold text-white text-base group-hover:text-neon-cyan transition-colors font-display tracking-wide">{val.name}</p>
+                                       <Link to={`/validators/${val.sub}`} className="font-bold text-white text-base group-hover:text-neon-cyan transition-colors font-display tracking-wide hover:underline">{val.name}</Link>
                                        <div className="flex items-center gap-2">
                                           <p className="text-[10px] text-text-secondary font-mono bg-white/5 px-1 rounded">{val.sub}</p>
                                        </div>
@@ -246,19 +247,19 @@ const TokenomicsView: React.FC = () => {
                                  <div className="font-bold text-white font-mono text-base">{val.stake} <span className="text-xs text-text-secondary">MTN</span></div>
                                  <div className="text-xs text-text-secondary opacity-60">{val.stakeVal}</div>
                               </td>
-                              <td className="px-6 py-5 text-right">
+                              <td className="px-6 py-5 hidden md:table-cell text-right">
                                  <span className="text-white font-mono bg-white/5 px-2 py-1 rounded">{val.fee}</span>
                               </td>
-                              <td className="px-6 py-5 text-right">
+                              <td className="px-6 py-5 hidden md:table-cell text-right">
                                  <span className="text-neon-green font-bold font-mono text-lg drop-shadow-[0_0_5px_rgba(0,255,157,0.5)]">{val.apy}</span>
                               </td>
-                              <td className="px-6 py-5 text-right">
+                              <td className="px-6 py-5 hidden lg:table-cell text-right">
                                  <span className="text-white font-mono">{val.yield} MTN</span>
                               </td>
                               <td className="px-6 py-5 text-center">
-                                 <button className="px-6 py-2 bg-transparent hover:bg-neon-cyan text-neon-cyan hover:text-black border border-neon-cyan rounded text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-[0_0_15px_rgba(0,240,255,0.6)]">
+                                 <Link to={`/validators/${val.sub}`} className="inline-block px-6 py-2 bg-transparent hover:bg-neon-cyan text-neon-cyan hover:text-black border border-neon-cyan rounded text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-[0_0_15px_rgba(0,240,255,0.6)]">
                                     Delegate
-                                 </button>
+                                 </Link>
                               </td>
                            </tr>
                         ))}

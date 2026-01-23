@@ -51,14 +51,16 @@ const SubnetSkeleton = () => (
 interface SpotlightCardProps {
     children: React.ReactNode;
     onClick?: () => void;
+    to?: string;
     className?: string;
     style?: React.CSSProperties;
 }
 
-const SpotlightCard: React.FC<SpotlightCardProps> = ({ children, onClick, className = "", style = {} }) => {
+const SpotlightCard: React.FC<SpotlightCardProps> = ({ children, onClick, to, className = "", style = {} }) => {
     const divRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const [opacity, setOpacity] = useState(0);
+    const navigate = useNavigate();
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
         if (!divRef.current) return;
@@ -70,15 +72,20 @@ const SpotlightCard: React.FC<SpotlightCardProps> = ({ children, onClick, classN
     const handleMouseEnter = () => setOpacity(1);
     const handleMouseLeave = () => setOpacity(0);
 
+    const handleClick = () => {
+        if (onClick) onClick();
+        if (to) navigate(to);
+    }
+
     return (
         <div
             ref={divRef}
             onMouseMove={handleMouseMove}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            onClick={onClick}
+            onClick={handleClick}
             className={`relative overflow-hidden rounded-xl border border-white/10 bg-panel-dark transition-all duration-300 ${className}`}
-            style={style}
+            style={{ ...style, cursor: (onClick || to) ? 'pointer' : 'default' }}
         >
             <div
                 className="pointer-events-none absolute -inset-px transition duration-300 z-0"

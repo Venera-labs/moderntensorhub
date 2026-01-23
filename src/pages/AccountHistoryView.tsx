@@ -1,12 +1,9 @@
 import React from 'react';
+import { Link, useParams } from 'react-router-dom';
 
-interface AccountHistoryViewProps {
-  onBack: () => void;
-  accountId: string | null;
-  onSelectTransaction?: (hash: string) => void;
-}
-
-const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, accountId, onSelectTransaction }) => {
+const AccountHistoryView: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const accountId = id;
   const displayAddress = accountId || '5Hh9...2kL';
   const fullAddress = accountId ? `${accountId.substring(0, 6)}...${accountId.substring(accountId.length - 4)}` : '5Hh9ks...8j2L';
 
@@ -14,11 +11,11 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
     <div className="flex justify-center py-8 px-4 lg:px-12 relative z-10 w-full min-h-screen">
       <div className="w-full max-w-[1400px] flex flex-col gap-6">
         <div className="flex flex-wrap gap-2 items-center text-sm font-mono tracking-wide text-slate-400/80 mb-2">
-          <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>HOME</span>
+          <Link to="/" className="hover:text-neon-cyan transition-colors cursor-pointer">HOME</Link>
           <span className="material-symbols-outlined text-xs text-slate-600">chevron_right</span>
-          <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>ACCOUNTS</span>
+          <Link to="/" className="hover:text-neon-cyan transition-colors cursor-pointer">ACCOUNTS</Link>
           <span className="material-symbols-outlined text-xs text-slate-600">chevron_right</span>
-          <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>{displayAddress}</span>
+          <Link to={`/account/${accountId}`} className="hover:text-neon-cyan transition-colors cursor-pointer">{displayAddress}</Link>
           <span className="material-symbols-outlined text-xs text-slate-600">chevron_right</span>
           <span className="text-neon-cyan drop-shadow-[0_0_5px_rgba(0,243,255,0.5)]">HISTORY</span>
         </div>
@@ -82,13 +79,13 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block" 
+                      <Link
+                        to="/explorer/tx/0x9a8f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f01"
+                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block"
                         title="0x9a8f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f01"
-                        onClick={() => onSelectTransaction && onSelectTransaction('0x9a8f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f01')}
                       >
                         0x9a8f...9f01
-                      </span>
+                      </Link>
                       <button className="text-slate-600 hover:text-white transition-colors"><span className="material-symbols-outlined text-sm">content_copy</span></button>
                     </div>
                   </td>
@@ -99,7 +96,7 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,551</span>
+                    <Link to="/explorer/block/1420551" className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,551</Link>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="font-bold text-green-400 tracking-wide font-mono">+145.20</span>
@@ -114,13 +111,13 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block" 
+                      <Link
+                        to="/explorer/tx/0x2b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c"
+                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block"
                         title="0x2b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c"
-                        onClick={() => onSelectTransaction && onSelectTransaction('0x2b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c')}
                       >
                         0x2b4c...3b4c
-                      </span>
+                      </Link>
                       <button className="text-slate-600 hover:text-white transition-colors"><span className="material-symbols-outlined text-sm">content_copy</span></button>
                     </div>
                   </td>
@@ -131,7 +128,7 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,548</span>
+                    <Link to="/explorer/block/1420548" className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,548</Link>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="font-bold text-neon-pink tracking-wide font-mono">-500.00</span>
@@ -146,13 +143,13 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block" 
+                      <Link
+                        to="/explorer/tx/0x1d7e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e"
+                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block"
                         title="0x1d7e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e"
-                        onClick={() => onSelectTransaction && onSelectTransaction('0x1d7e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e')}
                       >
                         0x1d7e...1d2e
-                      </span>
+                      </Link>
                       <button className="text-slate-600 hover:text-white transition-colors"><span className="material-symbols-outlined text-sm">content_copy</span></button>
                     </div>
                   </td>
@@ -163,7 +160,7 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,102</span>
+                    <Link to="/explorer/block/1420102" className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,420,102</Link>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="font-bold text-white tracking-wide font-mono">-1,200.00</span>
@@ -178,13 +175,13 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="font-mono text-slate-400 hover:text-white hover:underline transition-all cursor-pointer truncate w-32 block" 
+                      <Link
+                        to="/explorer/tx/0x3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e"
+                        className="font-mono text-slate-400 hover:text-white hover:underline transition-all cursor-pointer truncate w-32 block"
                         title="0x3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e"
-                        onClick={() => onSelectTransaction && onSelectTransaction('0x3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e')}
                       >
                         0x3d4e...3d4e
-                      </span>
+                      </Link>
                       <button className="text-slate-600 hover:text-white transition-colors"><span className="material-symbols-outlined text-sm">content_copy</span></button>
                     </div>
                   </td>
@@ -195,7 +192,7 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,419,888</span>
+                    <Link to="/explorer/block/1419888" className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,419,888</Link>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="font-bold text-slate-500 tracking-wide font-mono">0.00</span>
@@ -210,13 +207,13 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span 
-                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block" 
+                      <Link
+                        to="/explorer/tx/0x7f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a"
+                        className="font-mono text-neon-cyan hover:underline hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)] transition-all cursor-pointer truncate w-32 block"
                         title="0x7f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a"
-                        onClick={() => onSelectTransaction && onSelectTransaction('0x7f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a')}
                       >
                         0x7f2a...1f2a
-                      </span>
+                      </Link>
                       <button className="text-slate-600 hover:text-white transition-colors"><span className="material-symbols-outlined text-sm">content_copy</span></button>
                     </div>
                   </td>
@@ -227,7 +224,7 @@ const AccountHistoryView: React.FC<AccountHistoryViewProps> = ({ onBack, account
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,419,500</span>
+                    <Link to="/explorer/block/1419500" className="text-neon-blue hover:text-white transition-colors font-mono cursor-pointer">#1,419,500</Link>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className="font-bold text-green-400 tracking-wide font-mono">+138.45</span>

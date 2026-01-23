@@ -1,14 +1,26 @@
 import React from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 
 interface BlockDetailsViewProps {
-  onBack: () => void;
+  onBack?: () => void;
   blockHeight?: string | null;
   onSelectTransaction?: (hash: string) => void;
   onSelectAccount?: (id: string) => void;
 }
 
 const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight, onSelectTransaction, onSelectAccount }) => {
-  const displayBlock = blockHeight || '2,481,920';
+  const { height } = useParams<{ height: string }>();
+  const navigate = useNavigate();
+
+  const displayBlock = blockHeight || height || '2,481,920';
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      navigate(-1);
+    }
+  };
 
   return (
     <div className="flex justify-center py-8 px-4 lg:px-12 relative z-10 w-full">
@@ -29,7 +41,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
       <div className="w-full max-w-[1400px] flex flex-col gap-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-2 text-sm text-slate-500 font-mono">
-            <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>Home</span>
+            <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={handleBack}>Home</span>
             <span className="material-symbols-outlined text-sm">chevron_right</span>
             <span className="text-white">Block Details</span>
             <span className="material-symbols-outlined text-sm">chevron_right</span>
@@ -39,7 +51,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <span className="material-symbols-outlined text-neon-cyan/50 text-sm">search</span>
             </div>
-            <input className="w-full bg-[#0a1120]/80 border border-neon-cyan/20 rounded-lg pl-10 pr-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-neon-cyan/60 cyber-input transition-all text-xs font-mono" placeholder="Search by Block, Hash, Extrinsic..." type="text"/>
+            <input className="w-full bg-[#0a1120]/80 border border-neon-cyan/20 rounded-lg pl-10 pr-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-neon-cyan/60 cyber-input transition-all text-xs font-mono" placeholder="Search by Block, Hash, Extrinsic..." type="text" />
           </div>
         </div>
 
@@ -168,13 +180,13 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4 text-slate-500">2481920-2</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span 
-                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block" 
-                          onClick={() => onSelectTransaction && onSelectTransaction('0x3f2a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a')}
+                        <Link
+                          to="/explorer/tx/0x3f2a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a"
+                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block"
                           title="0x3f2a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a"
                         >
                           0x3f2a5b...3f4a
-                        </span>
+                        </Link>
                         <button className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-white">
                           <span className="material-symbols-outlined text-[14px]">content_copy</span>
                         </button>
@@ -189,7 +201,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400"></div>
-                        <span className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer" onClick={() => onSelectAccount && onSelectAccount('5Gj8...9kL')}>5Gj8...9kL</span>
+                        <Link to="/account/5Gj8...9kL" className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer">5Gj8...9kL</Link>
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -208,13 +220,13 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4 text-slate-500">2481920-3</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span 
-                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block" 
-                          onClick={() => onSelectTransaction && onSelectTransaction('0x8d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i')}
+                        <Link
+                          to="/explorer/tx/0x8d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i"
+                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block"
                           title="0x8d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i"
                         >
                           0x8d1e2f...0h1i
-                        </span>
+                        </Link>
                         <button className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-white">
                           <span className="material-symbols-outlined text-[14px]">content_copy</span>
                         </button>
@@ -229,7 +241,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-r from-purple-400 to-pink-400"></div>
-                        <span className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer" onClick={() => onSelectAccount && onSelectAccount('5Kp9...3mN')}>5Kp9...3mN</span>
+                        <Link to="/account/5Kp9...3mN" className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer">5Kp9...3mN</Link>
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -248,13 +260,13 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4 text-slate-500">2481920-4</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span 
-                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block" 
-                          onClick={() => onSelectTransaction && onSelectTransaction('0x1a7f9b3c5d7e8f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a')}
+                        <Link
+                          to="/explorer/tx/0x1a7f9b3c5d7e8f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a"
+                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block"
                           title="0x1a7f9b3c5d7e8f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a"
                         >
                           0x1a7f9b...5f7a
-                        </span>
+                        </Link>
                         <button className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-white">
                           <span className="material-symbols-outlined text-[14px]">content_copy</span>
                         </button>
@@ -269,7 +281,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-r from-orange-400 to-red-400"></div>
-                        <span className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer" onClick={() => onSelectAccount && onSelectAccount('5Xr1...7tY')}>5Xr1...7tY</span>
+                        <Link to="/account/5Xr1...7tY" className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer">5Xr1...7tY</Link>
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -288,13 +300,13 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4 text-slate-500">2481920-5</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span 
-                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block" 
-                          onClick={() => onSelectTransaction && onSelectTransaction('0x9c4d2e8f0a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d')}
+                        <Link
+                          to="/explorer/tx/0x9c4d2e8f0a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d"
+                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block"
                           title="0x9c4d2e8f0a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d"
                         >
                           0x9c4d2e...1c3d
-                        </span>
+                        </Link>
                         <button className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-white">
                           <span className="material-symbols-outlined text-[14px]">content_copy</span>
                         </button>
@@ -309,7 +321,7 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-r from-gray-400 to-slate-400"></div>
-                        <span className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer" onClick={() => onSelectAccount && onSelectAccount('5Lm3...2kP')}>5Lm3...2kP</span>
+                        <Link to="/account/5Lm3...2kP" className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer">5Lm3...2kP</Link>
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -327,13 +339,13 @@ const BlockDetailsView: React.FC<BlockDetailsViewProps> = ({ onBack, blockHeight
                     <td className="px-6 py-4 text-slate-500">2481920-6</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span 
-                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block" 
-                          onClick={() => onSelectTransaction && onSelectTransaction('0x5h3j8k1l2m4n6o8p0q2r4s6t8u0v2w4x6y8z0a2b4c6d8e0f2g4h6i8j0k2l4m6n')}
+                        <Link
+                          to="/explorer/tx/0x5h3j8k1l2m4n6o8p0q2r4s6t8u0v2w4x6y8z0a2b4c6d8e0f2g4h6i8j0k2l4m6n"
+                          className="text-neon-cyan hover:underline cursor-pointer truncate w-24 block"
                           title="0x5h3j8k1l2m4n6o8p0q2r4s6t8u0v2w4x6y8z0a2b4c6d8e0f2g4h6i8j0k2l4m6n"
                         >
                           0x5h3j8k...4m6n
-                        </span>
+                        </Link>
                         <button className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 hover:text-white">
                           <span className="material-symbols-outlined text-[14px]">content_copy</span>
                         </button>

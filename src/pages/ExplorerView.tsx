@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getTransactions, getBlocks, Transaction, Block } from '../services/mocks/explorer';
 
 interface ExplorerViewProps {
@@ -130,7 +131,7 @@ const ExplorerView: React.FC<ExplorerViewProps> = ({ onSelectTransaction, onSele
               <h3 className="text-white font-bold text-lg uppercase tracking-wider flex items-center gap-2">
                 <span className="material-symbols-outlined text-neon-cyan">view_in_ar</span> Latest Blocks
               </h3>
-              <button onClick={onViewAllBlocks} className="text-xs font-bold text-neon-cyan hover:text-white uppercase tracking-widest transition-colors border border-neon-cyan/30 px-3 py-1 rounded hover:bg-neon-cyan/10">View All</button>
+              <Link to="/explorer/blocks" className="text-xs font-bold text-neon-cyan hover:text-white uppercase tracking-widest transition-colors border border-neon-cyan/30 px-3 py-1 rounded hover:bg-neon-cyan/10">View All</Link>
             </div>
 
             <div className="glass-panel rounded-xl overflow-hidden border border-white/5 flex flex-col relative">
@@ -151,13 +152,13 @@ const ExplorerView: React.FC<ExplorerViewProps> = ({ onSelectTransaction, onSele
                     {blocks.map((block, i) => (
                       <tr key={i} className="group hover:bg-white/[0.04] transition-all duration-200">
                         <td className="px-6 py-4">
-                          <span
+                          <Link
+                            to={`/explorer/block/${block.height}`}
                             className="text-neon-cyan font-bold hover:underline cursor-pointer flex items-center gap-2"
-                            onClick={() => onSelectBlock && onSelectBlock(String(block.height))}
                           >
                             <span className="material-symbols-outlined text--[14px] opacity-0 group-hover:opacity-100 transition-opacity -ml-6">chevron_right</span>
                             {block.height.toLocaleString()}
-                          </span>
+                          </Link>
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
@@ -183,7 +184,7 @@ const ExplorerView: React.FC<ExplorerViewProps> = ({ onSelectTransaction, onSele
               <h3 className="text-white font-bold text-lg uppercase tracking-wider flex items-center gap-2">
                 <span className="material-symbols-outlined text-neon-pink">swap_horiz</span> Transactions
               </h3>
-              <button onClick={onViewAllTransactions} className="text-xs font-bold text-neon-pink hover:text-white uppercase tracking-widest transition-colors border border-neon-pink/30 px-3 py-1 rounded hover:bg-neon-pink/10">View All</button>
+              <Link to="/explorer/transactions" className="text-xs font-bold text-neon-pink hover:text-white uppercase tracking-widest transition-colors border border-neon-pink/30 px-3 py-1 rounded hover:bg-neon-pink/10">View All</Link>
             </div>
 
             <div className="glass-panel rounded-xl overflow-hidden border border-white/5 flex flex-col relative">
@@ -203,9 +204,9 @@ const ExplorerView: React.FC<ExplorerViewProps> = ({ onSelectTransaction, onSele
                       <tr key={i} className="group hover:bg-white/[0.04] transition-all duration-200 cursor-pointer" onClick={() => onSelectTransaction && onSelectTransaction(tx.hash)}>
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
-                            <span className="text-neon-pink font-bold hover:underline transition-colors w-28 truncate block" title={tx.hash}>
+                            <Link to={`/explorer/tx/${tx.hash}`} className="text-neon-pink font-bold hover:underline transition-colors w-28 truncate block" title={tx.hash}>
                               {tx.hash.substring(0, 10)}...{tx.hash.substring(tx.hash.length - 6)}
-                            </span>
+                            </Link>
                             <span className="text-[10px] text-slate-500">{tx.age} ago</span>
                           </div>
                         </td>
@@ -213,11 +214,23 @@ const ExplorerView: React.FC<ExplorerViewProps> = ({ onSelectTransaction, onSele
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2 text-xs">
                               <span className="text-slate-500 w-8">From</span>
-                              <span className="text-white hover:text-neon-cyan transition-colors truncate w-24 block" onClick={(e) => { e.stopPropagation(); onSelectAccount && onSelectAccount(tx.from); }}>{tx.from}</span>
+                              <Link
+                                to={`/account/${tx.from}`}
+                                className="text-white hover:text-neon-cyan transition-colors truncate w-24 block"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {tx.from}
+                              </Link>
                             </div>
                             <div className="flex items-center gap-2 text-xs">
                               <span className="text-slate-500 w-8">To</span>
-                              <span className={`truncate w-24 block text-white hover:text-neon-cyan transition-colors`} onClick={(e) => { e.stopPropagation(); onSelectAccount && onSelectAccount(tx.to); }}>{tx.to}</span>
+                              <Link
+                                to={`/account/${tx.to}`}
+                                className={`truncate w-24 block text-white hover:text-neon-cyan transition-colors`}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {tx.to}
+                              </Link>
                             </div>
                           </div>
                         </td>

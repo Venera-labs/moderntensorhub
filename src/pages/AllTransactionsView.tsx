@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getTransactions, Transaction } from '../services/mocks/explorer';
 
 interface AllTransactionsViewProps {
@@ -40,11 +41,12 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
       <div className="w-full max-w-[1400px] flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <nav className="flex items-center text-xs text-slate-500 font-mono gap-2 mb-2">
-            <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>Home</span>
+            <Link to="/" className="hover:text-neon-cyan transition-colors cursor-pointer">Home</Link>
             <span className="text-slate-700">/</span>
             <span className="text-neon-cyan">Transactions</span>
           </nav>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            {/* ... header ... */}
             <h1 className="text-3xl font-bold text-white uppercase tracking-wider glow-text flex items-center gap-3">
               <span className="material-symbols-outlined text-neon-pink text-4xl">swap_horiz</span>
               All Transactions
@@ -57,6 +59,7 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
         </div>
 
         <div className="w-full glass-panel rounded-lg p-2 flex flex-col md:flex-row items-center justify-between gap-4 border border-white/5">
+          {/* ... filters ... */}
           <div className="flex items-center overflow-x-auto gap-2 w-full md:w-auto custom-scrollbar pb-1 md:pb-0">
             <button className="px-4 py-2 rounded-md bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/40 text-xs font-bold uppercase tracking-wider shadow-[0_0_10px_rgba(0,243,255,0.2)]">
               All
@@ -64,6 +67,7 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
             <button className="px-4 py-2 rounded-md bg-white/5 text-slate-400 border border-transparent hover:border-white/20 hover:text-white hover:bg-white/10 transition-all text-xs font-bold uppercase tracking-wider">
               Transfers
             </button>
+            {/* ... more buttons ... */}
             <button className="px-4 py-2 rounded-md bg-white/5 text-slate-400 border border-transparent hover:border-white/20 hover:text-white hover:bg-white/10 transition-all text-xs font-bold uppercase tracking-wider">
               Staking
             </button>
@@ -75,6 +79,7 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
             </button>
           </div>
           <div className="relative w-full md:w-64">
+            {/* ... search ... */}
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <span className="material-symbols-outlined text-slate-500 text-sm">search</span>
             </div>
@@ -88,11 +93,11 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
               <thead>
                 <tr className="bg-white/5 border-b border-white/10 text-xs uppercase tracking-widest text-slate-400 font-bold">
                   <th className="px-6 py-4 w-48">Transaction Hash</th>
-                  <th className="px-6 py-4 w-40">Method</th>
-                  <th className="px-6 py-4">From</th>
+                  <th className="px-6 py-4 hidden md:table-cell w-40">Method</th>
+                  <th className="px-6 py-4 hidden lg:table-cell">From</th>
                   <th className="px-6 py-4">To / Subnet</th>
                   <th className="px-6 py-4 text-right">Amount (MTN)</th>
-                  <th className="px-6 py-4 text-center w-24">Status</th>
+                  <th className="px-6 py-4 hidden sm:table-cell text-center w-24">Status</th>
                   <th className="px-6 py-4 text-right w-40">Time</th>
                 </tr>
               </thead>
@@ -100,45 +105,45 @@ const AllTransactionsView: React.FC<AllTransactionsViewProps> = ({ onBack, onSel
                 {transactions.map((tx, i) => (
                   <tr key={i} className="group table-row-glow transition-all duration-300 hover:bg-white/[0.02]">
                     <td className="px-6 py-4">
-                      <span
+                      <Link
+                        to={`/explorer/tx/${tx.hash}`}
                         className="text-neon-cyan font-bold hover:text-white hover:underline truncate w-32 block transition-colors cursor-pointer"
-                        onClick={() => onSelectTransaction && onSelectTransaction(tx.hash)}
                         title={tx.hash}
                       >
                         {tx.hash.substring(0, 10)}...{tx.hash.substring(tx.hash.length - 6)}
-                      </span>
+                      </Link>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 hidden md:table-cell">
                       <span className="badge-method bg-blue-500/10 text-blue-400 border-blue-500/30">{tx.method}</span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 hidden lg:table-cell">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500"></div>
-                        <span
+                        <Link
+                          to={`/account/${tx.from}`}
                           className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer"
-                          onClick={() => onSelectAccount && onSelectAccount(tx.from)}
                         >
                           {tx.from}
-                        </span>
+                        </Link>
                         <button className="text-slate-600 hover:text-white material-symbols-outlined text-[14px]">content_copy</button>
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <div className="w-4 h-4 rounded-full bg-gradient-to-br from-pink-500 to-rose-500"></div>
-                        <span
+                        <Link
+                          to={`/account/${tx.to}`}
                           className="text-slate-300 hover:text-neon-cyan truncate w-32 block cursor-pointer"
-                          onClick={() => onSelectAccount && onSelectAccount(tx.to)}
                         >
                           {tx.to}
-                        </span>
+                        </Link>
                         <button className="text-slate-600 hover:text-white material-symbols-outlined text-[14px]">content_copy</button>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <span className="text-white font-bold">{tx.value}</span>
                     </td>
-                    <td className="px-6 py-4 text-center">
+                    <td className="px-6 py-4 hidden sm:table-cell text-center">
                       <div className={`inline-flex items-center justify-center size-6 rounded-full ${tx.status === 'success' ? 'bg-green-500/10 text-green-400 border-green-500/30' : tx.status === 'pending' ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'}`}>
                         <span className="material-symbols-outlined text-sm">{tx.status === 'success' ? 'check' : tx.status === 'pending' ? 'hourglass_empty' : 'close'}</span>
                       </div>

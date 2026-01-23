@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface AccountViewProps {
   onBack: () => void;
@@ -15,7 +16,7 @@ const AccountView: React.FC<AccountViewProps> = ({ onBack, accountId, onViewHist
       <div className="w-full max-w-[1400px] flex flex-col gap-8">
         {/* Breadcrumb */}
         <div className="flex flex-wrap gap-2 items-center text-sm font-mono tracking-wide text-slate-400/80">
-          <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>HOME</span>
+          <Link to="/" className="hover:text-neon-cyan transition-colors cursor-pointer">HOME</Link>
           <span className="material-symbols-outlined text-xs">chevron_right</span>
           <span className="hover:text-neon-cyan transition-colors cursor-pointer">ACCOUNTS</span>
           <span className="material-symbols-outlined text-xs">chevron_right</span>
@@ -135,7 +136,7 @@ const AccountView: React.FC<AccountViewProps> = ({ onBack, accountId, onViewHist
               <div className="glass-panel rounded-lg overflow-hidden border border-white/5">
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
                   {/* Subnet 1 Card */}
-                  <div className="p-4 hover:bg-white/5 transition-colors group cursor-pointer">
+                  <Link to="/subnets/SN1" className="p-4 hover:bg-white/5 transition-colors group cursor-pointer block">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded bg-neon-cyan/20 flex items-center justify-center text-neon-cyan font-bold border border-neon-cyan/50">1</div>
@@ -148,6 +149,7 @@ const AccountView: React.FC<AccountViewProps> = ({ onBack, accountId, onViewHist
                         <span className="px-2 py-1 rounded bg-slate-800 text-xs text-slate-300 font-mono border border-slate-700">Rank #4</span>
                       </div>
                     </div>
+                    {/* ... stats ... */}
                     <div className="flex gap-4 text-xs">
                       <div className="flex-1">
                         <p className="text-slate-500 uppercase text-[10px] mb-1">Daily Reward</p>
@@ -163,10 +165,10 @@ const AccountView: React.FC<AccountViewProps> = ({ onBack, accountId, onViewHist
                         </div>
                       </div>
                     </div>
-                  </div>
-                  
+                  </Link>
+
                   {/* Subnet 2 Card */}
-                  <div className="p-4 hover:bg-white/5 transition-colors group cursor-pointer">
+                  <Link to="/subnets/SN2" className="p-4 hover:bg-white/5 transition-colors group cursor-pointer block">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded bg-neon-pink/20 flex items-center justify-center text-neon-pink font-bold border border-neon-pink/50">2</div>
@@ -194,93 +196,93 @@ const AccountView: React.FC<AccountViewProps> = ({ onBack, accountId, onViewHist
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
               </div>
             </div>
 
             {/* Recent Activity Mini-List */}
             <div className="flex flex-col gap-4">
-               <h3 className="text-white font-bold text-lg uppercase tracking-wider flex items-center gap-2">
-                  <span className="material-symbols-outlined text-neon-purple">history</span> Recent Activity
-               </h3>
-               <div className="glass-panel rounded-lg overflow-hidden border border-white/5 p-4 flex flex-col gap-3">
-                  <div className="flex items-center justify-between p-3 rounded bg-white/5 border border-white/5 hover:border-white/10 transition-colors cursor-pointer" onClick={onViewHistory}>
-                     <div className="flex items-center gap-3">
-                        <div className="size-8 rounded bg-green-500/10 text-green-400 flex items-center justify-center border border-green-500/30">
-                           <span className="material-symbols-outlined text-sm">arrow_downward</span>
-                        </div>
-                        <div>
-                           <p className="text-white text-sm font-bold">Received Transfer</p>
-                           <p className="text-xs text-slate-500 truncate w-32" title="0x7a8b9c0d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8">From: 0x7a8b...6d7e</p>
-                        </div>
-                     </div>
-                     <div className="text-right">
-                        <p className="text-green-400 font-mono font-bold">+1,200.00 M</p>
-                        <p className="text-xs text-slate-500">2 mins ago</p>
-                     </div>
+              <h3 className="text-white font-bold text-lg uppercase tracking-wider flex items-center gap-2">
+                <span className="material-symbols-outlined text-neon-purple">history</span> Recent Activity
+              </h3>
+              <div className="glass-panel rounded-lg overflow-hidden border border-white/5 p-4 flex flex-col gap-3">
+                <Link to={`/account/${accountId ?? 'current'}/history`} className="flex items-center justify-between p-3 rounded bg-white/5 border border-white/5 hover:border-white/10 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <div className="size-8 rounded bg-green-500/10 text-green-400 flex items-center justify-center border border-green-500/30">
+                      <span className="material-symbols-outlined text-sm">arrow_downward</span>
+                    </div>
+                    <div>
+                      <p className="text-white text-sm font-bold group-hover:text-neon-cyan transition-colors">Received Transfer</p>
+                      <p className="text-xs text-slate-500 truncate w-32" title="0x7a8b9c0d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8">From: 0x7a8b...6d7e</p>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between p-3 rounded bg-white/5 border border-white/5 hover:border-white/10 transition-colors cursor-pointer" onClick={onViewHistory}>
-                     <div className="flex items-center gap-3">
-                        <div className="size-8 rounded bg-neon-cyan/10 text-neon-cyan flex items-center justify-center border border-neon-cyan/30">
-                           <span className="material-symbols-outlined text-sm">account_balance</span>
-                        </div>
-                        <div>
-                           <p className="text-white text-sm font-bold">Staked to Validator</p>
-                           <p className="text-xs text-slate-500">To: TensorStats</p>
-                        </div>
-                     </div>
-                     <div className="text-right">
-                        <p className="text-white font-mono font-bold">-500.00 M</p>
-                        <p className="text-xs text-slate-500">1 hour ago</p>
-                     </div>
+                  <div className="text-right">
+                    <p className="text-green-400 font-mono font-bold">+1,200.00 M</p>
+                    <p className="text-xs text-slate-500">2 mins ago</p>
                   </div>
-                  <button onClick={onViewHistory} className="w-full py-2 text-xs text-center text-slate-400 hover:text-white uppercase tracking-widest font-bold border-t border-white/5 mt-1 pt-3">
-                     View Full History
-                  </button>
-               </div>
+                </Link>
+                <Link to={`/account/${accountId ?? 'current'}/history`} className="flex items-center justify-between p-3 rounded bg-white/5 border border-white/5 hover:border-white/10 transition-colors cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <div className="size-8 rounded bg-neon-cyan/10 text-neon-cyan flex items-center justify-center border border-neon-cyan/30">
+                      <span className="material-symbols-outlined text-sm">account_balance</span>
+                    </div>
+                    <div>
+                      <p className="text-white text-sm font-bold group-hover:text-neon-cyan transition-colors">Staked to Validator</p>
+                      <p className="text-xs text-slate-500">To: TensorStats</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-white font-mono font-bold">-500.00 M</p>
+                    <p className="text-xs text-slate-500">1 hour ago</p>
+                  </div>
+                </Link>
+                <Link to={`/account/${accountId ?? 'current'}/history`} className="w-full py-2 text-xs text-center text-slate-400 hover:text-white uppercase tracking-widest font-bold border-t border-white/5 mt-1 pt-3 block">
+                  View Full History
+                </Link>
+              </div>
             </div>
           </div>
 
           <div className="lg:w-80 flex flex-col gap-6">
-             <div className="glass-panel p-6 rounded-xl border-l-2 border-l-neon-green relative overflow-hidden">
-                <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">Portfolio Distribution</h4>
-                <div className="flex items-center justify-center py-4 relative">
-                   <div className="size-40 rounded-full border-4 border-slate-800 relative flex items-center justify-center">
-                      <div className="absolute inset-0 rounded-full border-4 border-neon-cyan border-t-transparent border-l-transparent rotate-45"></div>
-                      <div className="absolute inset-0 rounded-full border-4 border-neon-pink border-b-transparent border-r-transparent -rotate-12"></div>
-                      <div className="text-center">
-                         <p className="text-2xl font-bold text-white">15.2K</p>
-                         <p className="text-[10px] text-slate-500 uppercase">Total M</p>
-                      </div>
-                   </div>
+            <div className="glass-panel p-6 rounded-xl border-l-2 border-l-neon-green relative overflow-hidden">
+              <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm">Portfolio Distribution</h4>
+              <div className="flex items-center justify-center py-4 relative">
+                <div className="size-40 rounded-full border-4 border-slate-800 relative flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border-4 border-neon-cyan border-t-transparent border-l-transparent rotate-45"></div>
+                  <div className="absolute inset-0 rounded-full border-4 border-neon-pink border-b-transparent border-r-transparent -rotate-12"></div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-white">15.2K</p>
+                    <p className="text-[10px] text-slate-500 uppercase">Total M</p>
+                  </div>
                 </div>
-                <div className="space-y-3 mt-2">
-                   <div className="flex justify-between text-xs">
-                      <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-pink"></span> Staked</span>
-                      <span className="font-mono text-white">78%</span>
-                   </div>
-                   <div className="flex justify-between text-xs">
-                      <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-cyan"></span> Free</span>
-                      <span className="font-mono text-white">21%</span>
-                   </div>
-                   <div className="flex justify-between text-xs">
-                      <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-purple"></span> Locked</span>
-                      <span className="font-mono text-white">1%</span>
-                   </div>
+              </div>
+              <div className="space-y-3 mt-2">
+                <div className="flex justify-between text-xs">
+                  <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-pink"></span> Staked</span>
+                  <span className="font-mono text-white">78%</span>
                 </div>
-             </div>
+                <div className="flex justify-between text-xs">
+                  <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-cyan"></span> Free</span>
+                  <span className="font-mono text-white">21%</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="flex items-center gap-2 text-slate-300"><span className="size-2 rounded-full bg-neon-purple"></span> Locked</span>
+                  <span className="font-mono text-white">1%</span>
+                </div>
+              </div>
+            </div>
 
-             <div className="glass-panel p-6 rounded-xl border border-white/5 bg-gradient-to-b from-white/5 to-transparent">
-                <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm flex items-center gap-2">
-                   <span className="material-symbols-outlined text-neon-blue">qr_code_2</span> Wallet QR
-                </h4>
-                <div className="bg-white p-4 rounded-lg flex items-center justify-center mb-4">
-                   {/* Placeholder for QR Code */}
-                   <div className="size-32 bg-black opacity-10"></div>
-                </div>
-                <p className="text-[10px] text-center text-slate-400 font-mono break-all">{displayAddress}</p>
-             </div>
+            <div className="glass-panel p-6 rounded-xl border border-white/5 bg-gradient-to-b from-white/5 to-transparent">
+              <h4 className="text-white font-bold mb-4 uppercase tracking-wider text-sm flex items-center gap-2">
+                <span className="material-symbols-outlined text-neon-blue">qr_code_2</span> Wallet QR
+              </h4>
+              <div className="bg-white p-4 rounded-lg flex items-center justify-center mb-4">
+                {/* Placeholder for QR Code */}
+                <div className="size-32 bg-black opacity-10"></div>
+              </div>
+              <p className="text-[10px] text-center text-slate-400 font-mono break-all">{displayAddress}</p>
+            </div>
           </div>
         </div>
       </div>

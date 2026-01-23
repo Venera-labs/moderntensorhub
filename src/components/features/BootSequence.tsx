@@ -17,9 +17,11 @@ export const BootSequence: React.FC<BootSequenceProps> = ({ onComplete }) => {
 
     useEffect(() => {
         let delay = 0;
+        const timeouts: NodeJS.Timeout[] = [];
+
         messages.forEach((msg, index) => {
             delay += Math.random() * 400 + 300;
-            setTimeout(() => {
+            const timeoutId = setTimeout(() => {
                 setLines(prev => [...prev, msg]);
                 // Scroll to bottom
                 const el = document.getElementById('boot-terminal');
@@ -29,7 +31,12 @@ export const BootSequence: React.FC<BootSequenceProps> = ({ onComplete }) => {
                     setTimeout(onComplete, 800);
                 }
             }, delay);
+            timeouts.push(timeoutId);
         });
+
+        return () => {
+            timeouts.forEach(clearTimeout);
+        };
     }, []);
 
     return (

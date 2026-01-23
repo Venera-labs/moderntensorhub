@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getBlocks, Block } from '../services/mocks/explorer';
 
 interface AllBlocksViewProps {
@@ -121,9 +122,9 @@ const AllBlocksView: React.FC<AllBlocksViewProps> = ({ onBack, onSelectBlock, on
                   <tr className="bg-white/5 border-b border-white/10 text-xs uppercase tracking-widest text-slate-400 font-bold">
                     <th className="px-6 py-4">Block Height</th>
                     <th className="px-6 py-4">Validator</th>
-                    <th className="px-6 py-4 text-center">Extrinsics</th>
-                    <th className="px-6 py-4 text-center">Events</th>
-                    <th className="px-6 py-4">Block Hash</th>
+                    <th className="px-6 py-4 hidden sm:table-cell text-center">Extrinsics</th>
+                    <th className="px-6 py-4 hidden md:table-cell text-center">Events</th>
+                    <th className="px-6 py-4 hidden lg:table-cell">Block Hash</th>
                     <th className="px-6 py-4 text-right">Time</th>
                   </tr>
                 </thead>
@@ -131,35 +132,35 @@ const AllBlocksView: React.FC<AllBlocksViewProps> = ({ onBack, onSelectBlock, on
                   {blocks.map((block, i) => (
                     <tr key={i} className="group table-row-glow transition-all duration-300 hover:bg-white/[0.02]">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span
+                        <Link
+                          to={`/explorer/block/${block.height}`}
                           className="text-neon-cyan font-bold hover:underline hover:text-white flex items-center gap-2 cursor-pointer"
-                          onClick={() => onSelectBlock && onSelectBlock(String(block.height))}
                         >
                           {block.height.toLocaleString()}
                           {i === 0 && <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse-slow ml-1" title="New"></span>}
-                        </span>
+                        </Link>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <div className={`w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-500 border border-white/10`}></div>
-                          <span
+                          <Link
+                            to={`/account/${block.miner}`}
                             className="text-slate-300 hover:text-neon-pink transition-colors font-medium cursor-pointer"
-                            onClick={() => onSelectAccount && onSelectAccount(block.miner)}
                           >
                             {block.miner}
-                          </span>
+                          </Link>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-6 py-4 hidden sm:table-cell text-center">
                         <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-white/5 text-slate-300 border border-white/10 text-xs font-bold hover:border-neon-cyan/50 transition-colors">{block.txs}</span>
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-6 py-4 hidden md:table-cell text-center">
                         {/* Mock Event Count */}
                         <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-white/5 text-slate-300 border border-white/10 text-xs font-bold hover:border-neon-pink/50 transition-colors">{Math.floor(block.txs * 2.5)}</span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-6 py-4 hidden lg:table-cell whitespace-nowrap">
                         <div className="flex items-center gap-2 group/hash cursor-pointer">
-                          <span className="text-slate-400 group-hover/hash:text-white transition-colors truncate w-32 block">{block.hash}</span>
+                          <Link to={`/explorer/block/${block.height}`} className="text-slate-400 group-hover/hash:text-white transition-colors truncate w-32 block">{block.hash}</Link>
                           <span className="material-symbols-outlined text-[10px] text-slate-600 group-hover/hash:text-neon-cyan opacity-0 group-hover/hash:opacity-100 transition-all">content_copy</span>
                         </div>
                       </td>

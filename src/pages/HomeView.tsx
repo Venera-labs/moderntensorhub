@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { Link } from 'react-router-dom';
 import { ViewState, Subnet } from '../types';
 import { getNetworkStats, NetworkStats, mockNetworkStats } from '../services/mocks/home';
 
@@ -472,10 +473,10 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                 <tr>
                   <th className="px-6 py-5">Rank</th>
                   <th className="px-6 py-5">Subnet Name</th>
-                  <th className="px-6 py-5 text-right">Emission %</th>
-                  <th className="px-6 py-5 text-right">Active Miners</th>
-                  <th className="px-6 py-5 text-right">Staked MTN</th>
-                  <th className="px-6 py-5 text-right">Daily Rewards</th>
+                  <th className="px-6 py-5 hidden md:table-cell text-right">Emission %</th>
+                  <th className="px-6 py-5 hidden lg:table-cell text-right">Active Miners</th>
+                  <th className="px-6 py-5 hidden sm:table-cell text-right">Staked MTN</th>
+                  <th className="px-6 py-5 hidden md:table-cell text-right">Daily Rewards</th>
                   <th className="px-6 py-5 text-center">Status</th>
                 </tr>
               </thead>
@@ -483,10 +484,7 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                 {subnetsData.map((subnet) => (
                   <tr
                     key={subnet.netUid}
-                    className="group hover:bg-neon-cyan/5 transition-colors cursor-pointer"
-                    onClick={() => {
-                      if (subnet.netUid === 1) onViewChange(ViewState.SUBNETS);
-                    }}
+                    className="group hover:bg-neon-cyan/5 transition-colors"
                   >
                     <td className="px-6 py-5 font-mono text-text-secondary group-hover:text-neon-cyan font-bold">{String(subnet.rank).padStart(2, '0')}</td>
                     <td className="px-6 py-5">
@@ -495,15 +493,15 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                           {subnet.netUid}
                         </div>
                         <div>
-                          <p className="text-white font-bold text-base group-hover:text-neon-cyan transition-colors">{subnet.name}</p>
+                          <Link to={`/subnets/SN${subnet.netUid}`} className="text-white font-bold text-base group-hover:text-neon-cyan transition-colors hover:underline block">{subnet.name}</Link>
                           <p className="text-slate-500 text-xs">NetUID: {subnet.netUid}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-5 text-right text-white font-mono text-base">{subnet.emission}%</td>
-                    <td className="px-6 py-5 text-right text-text-secondary font-mono text-base">{subnet.miners.toLocaleString()}</td>
-                    <td className="px-6 py-5 text-right text-white font-mono font-bold text-base">{subnet.staked}</td>
-                    <td className="px-6 py-5 text-right text-neon-green font-mono text-base">{subnet.daily}</td>
+                    <td className="px-6 py-5 hidden md:table-cell text-right text-white font-mono text-base">{subnet.emission}%</td>
+                    <td className="px-6 py-5 hidden lg:table-cell text-right text-text-secondary font-mono text-base">{subnet.miners.toLocaleString()}</td>
+                    <td className="px-6 py-5 hidden sm:table-cell text-right text-white font-mono font-bold text-base">{subnet.staked}</td>
+                    <td className="px-6 py-5 hidden md:table-cell text-right text-neon-green font-mono text-base">{subnet.daily}</td>
                     <td className="px-6 py-5 text-center">
                       <span className={`inline-block size-2.5 rounded-full shadow-[0_0_8px] ${subnet.status === 'active' ? 'bg-neon-green shadow-neon-green' : 'bg-yellow-500 shadow-yellow-500'}`}></span>
                     </td>
@@ -542,8 +540,12 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-panel-border">
                   {liveBlocks.map((block) => (
-                    <tr key={block.id} className="hover:bg-neon-cyan/5 transition-colors cursor-pointer group" onClick={() => onSelectBlock && onSelectBlock(block.id)}>
-                      <td className="p-4 text-neon-cyan font-mono font-bold group-hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">{block.id}</td>
+                    <tr key={block.id} className="hover:bg-neon-cyan/5 transition-colors cursor-pointer group">
+                      <td className="p-4 text-neon-cyan font-mono font-bold group-hover:drop-shadow-[0_0_5px_rgba(0,243,255,0.8)]">
+                        <Link to={`/explorer/block/${block.id.replace('#', '')}`} className="hover:underline">
+                          {block.id}
+                        </Link>
+                      </td>
                       <td className="p-4 text-text-secondary text-right">{block.time}</td>
                       <td className="p-4 text-white font-mono text-right">{block.miner}</td>
                       <td className="p-4 text-neon-green font-bold text-right">{block.reward}</td>
@@ -561,12 +563,12 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
           <h3 className="text-white font-bold text-xl uppercase tracking-wider flex items-center gap-2">
             <span className="material-symbols-outlined text-neon-pink text-2xl">swap_horiz</span> Latest Transactions
           </h3>
-          <button
-            onClick={() => onViewChange(ViewState.ALL_TRANSACTIONS)}
-            className="text-sm font-bold text-neon-pink hover:text-white uppercase tracking-widest transition-colors border border-neon-pink/30 px-4 py-2 rounded hover:bg-neon-pink/10"
+          <Link
+            to="/explorer/transactions"
+            className="text-sm font-bold text-neon-pink hover:text-white uppercase tracking-widest transition-colors border border-neon-pink/30 px-4 py-2 rounded hover:bg-neon-pink/10 inline-block"
           >
             View All
-          </button>
+          </Link>
         </div>
         <div className="glass-panel rounded-lg overflow-hidden border border-white/5 flex flex-col">
           <div className="overflow-x-auto custom-scrollbar">
@@ -583,9 +585,9 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                   <tr key={i} className="group table-row-glow transition-all duration-300 hover:bg-white/[0.02]">
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
-                        <span className="text-white hover:text-neon-pink transition-colors truncate w-36 cursor-pointer font-bold block" onClick={() => onSelectTransaction && onSelectTransaction(tx.hash)} title={tx.hash}>
+                        <Link to={`/explorer/tx/${tx.hash}`} className="text-white hover:text-neon-pink transition-colors truncate w-36 cursor-pointer font-bold block" title={tx.hash}>
                           {tx.hash.substring(0, 10)}...{tx.hash.substring(tx.hash.length - 6)}
-                        </span>
+                        </Link>
                         <span className="text-xs text-slate-500 mt-1">{tx.time}</span>
                       </div>
                     </td>
@@ -593,24 +595,24 @@ const HomeView: React.FC<HomeViewProps> = ({ onViewChange, onSelectTransaction, 
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center gap-2 text-sm">
                           <span className="text-slate-500 w-10">From</span>
-                          <span
-                            className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block"
-                            onClick={() => onSelectAccount && onSelectAccount(tx.from)}
+                          <Link
+                            to={`/account/${tx.from}`}
+                            className="text-neon-cyan hover:underline truncate w-24 md:w-32 cursor-pointer block"
                           >
                             {tx.from}
-                          </span>
+                          </Link>
                         </div>
                         <div className="flex items-center gap-2 text-sm">
                           <span className="text-slate-500 w-10">To</span>
                           {tx.toClass ? (
                             <span className={tx.toClass}>{tx.to}</span>
                           ) : (
-                            <span
-                              className="text-neon-cyan hover:underline truncate w-32 cursor-pointer block"
-                              onClick={() => onSelectAccount && onSelectAccount(tx.to)}
+                            <Link
+                              to={`/account/${tx.to}`}
+                              className="text-neon-cyan hover:underline truncate w-24 md:w-32 cursor-pointer block"
                             >
                               {tx.to}
-                            </span>
+                            </Link>
                           )}
                         </div>
                       </div>

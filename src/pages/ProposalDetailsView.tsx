@@ -1,10 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
-interface ProposalDetailsViewProps {
-  onBack: () => void;
-}
-
-const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => {
+const ProposalDetailsView: React.FC = () => {
   return (
     <div className="flex-grow px-6 lg:px-12 py-10 flex flex-col gap-8 max-w-[1400px] mx-auto w-full relative z-10 font-sans">
       {/* Background Effects */}
@@ -15,9 +12,9 @@ const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => 
 
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm text-text-secondary font-mono">
-        <span className="hover:text-neon-cyan transition-colors cursor-pointer" onClick={onBack}>Governance</span>
+        <Link to="/governance" className="hover:text-neon-cyan transition-colors cursor-pointer">Governance</Link>
         <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-        <span className="text-white">Proposal #082</span>
+        <span className="text-white">Proposal Details</span>
       </div>
 
       <section className="flex flex-col gap-6 pb-8 border-b border-white/10">
@@ -37,7 +34,7 @@ const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => 
             <div className="flex flex-wrap items-center gap-6 text-sm text-text-secondary">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[18px] text-neon-cyan">person</span>
-                <span>Proposer: <a className="text-white font-mono hover:text-neon-cyan transition-colors border-b border-white/20 hover:border-neon-cyan" href="#">0x7a8...9F21</a></span>
+                <span>Proposer: <Link to="/account/0x7a8...9F21" className="text-white font-mono hover:text-neon-cyan transition-colors border-b border-white/20 hover:border-neon-cyan">0x7a8...9F21</Link></span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[18px] text-text-secondary">calendar_month</span>
@@ -78,7 +75,7 @@ const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => 
               </div>
             </div>
           </article>
-          
+
           <div className="holo-card p-6 rounded-2xl flex flex-col gap-4">
             <h3 className="text-lg font-bold text-white mb-2 font-display">Discussion & Resources</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -99,7 +96,7 @@ const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => 
             </div>
           </div>
         </div>
-        
+
         <div className="lg:col-span-1 space-y-6">
           <div className="holo-card active-border rounded-2xl overflow-hidden sticky top-24">
             <div className="bg-gradient-to-r from-neon-cyan/10 to-transparent p-6 border-b border-white/5">
@@ -168,7 +165,7 @@ const ProposalDetailsView: React.FC<ProposalDetailsViewProps> = ({ onBack }) => 
               </div>
             </div>
           </div>
-          
+
           <div className="holo-card p-6 rounded-xl space-y-4 text-sm">
             <div className="flex justify-between items-center py-2 border-b border-white/5">
               <span className="text-text-secondary">Start Date</span>
